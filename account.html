@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="logo.jpg" type="image/x-icon">
+    <link rel="icon" href="logo.jpg" type="image/png">
+    <title>Thông tin tài khoản</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ====== RESET + CƠ BẢN ====== */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        /* ====== CONTAINER ====== */
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            border-radius: 24px;
+            padding: 40px;
+            width: 460px;
+            max-width: 95%;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+        }
+
+        /* ====== AVATAR ====== */
+        .avatar-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #fff;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            display: block;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .profile-pic:hover {
+            transform: scale(1.08);
+            filter: brightness(1.2);
+        }
+
+        .camera-icon {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid #fff;
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .camera-icon:hover {
+            transform: scale(1.2);
+        }
+
+        /* ====== INPUT ====== */
+        .input-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            pointer-events: none;
+            transition: 0.3s;
+            color: #ddd;
+        }
+
+        .input-group input:focus+label,
+        .input-group input:not(:placeholder-shown)+label {
+            top: -10px;
+            left: 12px;
+            font-size: 12px;
+            color: #fff;
+        }
+
+        /* ====== BUTTON ====== */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        #logoutBtn {
+            background: #e74c3c;
+        }
+
+        #msg {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            min-height: 24px;
+        }
+
+        /* ====== AVATAR POPUP ====== */
+        #avatarOptions {
+            position: absolute;
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            opacity: 0;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px;
+            border-radius: 15px;
+            flex-direction: column;
+            z-index: 10;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        #avatarOptions.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            pointer-events: all;
+        }
+
+        #avatarOptions button {
+            width: 150px;
+            margin: 6px auto;
+            cursor: pointer;
+            background: #764ba2;
+            border-radius: 12px;
+            padding: 8px;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        #avatarOptions button:hover {
+            background: #667eea;
+            transform: scale(1.05);
+        }
+
+        /* ====== CAMERA MODAL ====== */
+        #cameraModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 20;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #cameraModal video {
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* ====== LOADING SPINNER ====== */
+        #loadingSpinner {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #fff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            z-index: 100;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Thông tin tài khoản</h1>
+        <div id="loadingSpinner"></div>
+
+        <div class="avatar-wrapper">
+            <img src="default-avatar.png" alt="Avatar" id="profilePic" class="profile-pic">
+            <div class="camera-icon" id="cameraBtn">📷</div>
+        </div>
+
+        <div id="avatarOptions">
+            <button id="uploadPhotoBtn">📁 Tải ảnh lên</button>
+            <button id="takePhotoBtn">📸 Chụp hình</button>
+            <button id="closeAvatarbutton">Đóng</button>
+        </div>
+
+        <input type="file" id="avatarInput" accept="image/*" style="display:none">
+
+        <div class="input-group">
+            <input type="text" id="displayName" placeholder=" " required><label>Họ và tên</label>
+        </div>
+        <div class="input-group">
+            <input type="text" id="username" placeholder=" " readonly><label>Tên đăng nhập</label>
+        </div>
+        <div class="input-group">
+            <input type="text" id="className" placeholder=" " required><label>Lớp</label>
+        </div>
+        <div class="input-group">
+            <input type="email" id="email" placeholder=" " required><label>Email</label>
+        </div>
+
+        <button id="saveBtn">💾 Lưu thay đổi</button> <br>
+        <button id="backto-index">Quay lại trang thi</button>
+        <button id="logoutBtn">🚪 Đăng xuất</button>
+
+        <div id="msg"></div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div id="cameraModal">
+        <video id="video" autoplay width="320" height="240"></video>
+        <button id="captureBtn">📸 Chụp & Lưu</button>
+        <button id="closeCameraBtn">Đóng</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+        import { getDatabase, ref, get, update, push } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+
+        // === CONFIG FIREBASE ===
+        const firebaseConfig = {
+            apiKey: "AIzaSyAzL07RqXQbYQhF5LDQBqtwHFh1F7qs3_A",
+            authDomain: "dttt-ba227.firebaseapp.com",
+            databaseURL: "https://dttt-ba227-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "dttt-ba227",
+            storageBucket: "dttt-ba227.appspot.com",
+            messagingSenderId: "747603542587",
+            appId: "1:747603542587:web:35d4f980f82ec0bc6c521e"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // === CONFIG CLOUDINARY ===
+        const CLOUD_NAME = "dgsb3xcpa";
+        const UPLOAD_PRESET = "dttt_upload";
+
+        // === DOM ELEMENTS ===
+        const profilePic = document.getElementById("profilePic");
+        const avatarInput = document.getElementById("avatarInput");
+        const cameraBtn = document.getElementById("cameraBtn");
+        const avatarOptions = document.getElementById("avatarOptions");
+        const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
+        const takePhotoBtn = document.getElementById("takePhotoBtn");
+        const cameraModal = document.getElementById("cameraModal");
+        const video = document.getElementById("video");
+        const captureBtn = document.getElementById("captureBtn");
+        const closeCameraBtn = document.getElementById("closeCameraBtn");
+        const closeAvatarbutton = document.getElementById("closeAvatarbutton")
+        const displayNameInput = document.getElementById("displayName");
+        const usernameInput = document.getElementById("username");
+        const classInput = document.getElementById("className");
+        const emailInput = document.getElementById("email");
+        const saveBtn = document.getElementById("saveBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const msgDiv = document.getElementById("msg");
+        const spinner = document.getElementById("loadingSpinner");
+
+        let studentUser = localStorage.getItem("studentUser");
+        if (!studentUser) window.location.href = "/dang-nhap";
+        let videoStream;
+
+        // === LOADING SPINNER ===
+        function showLoading(show) {
+            spinner.style.display = show ? "block" : "none";
+        }
+
+        // === LOAD USER INFO ===
+        async function loadUserInfo() {
+            try {
+                const snapshot = await get(ref(db, "users"));
+                let key, found;
+
+                if (snapshot.exists()) {
+                    const users = snapshot.val();
+                    key = Object.keys(users).find(k => users[k].user === studentUser);
+                    if (key) found = users[key];
+                }
+
+                if (!found) {
+                    const newRef = push(ref(db, "users"));
+                    key = newRef.key;
+
+                    // Lấy danh sách avatar mặc định từ Firebase
+                    const avatarsSnap = await get(ref(db, "avatars"));
+                    let defaultAvatarURL = `avatar/${key}/url`;
+                    if (avatarsSnap.exists()) {
+                        const avatars = Object.values(avatarsSnap.val());
+                        // Chọn ngẫu nhiên 1 ảnh
+                        const randIndex = Math.floor(Math.random() * avatars.length);
+                        defaultAvatarURL = avatars[randIndex].url;
+                    }
+
+                    await update(ref(db, `users/${key}`), {
+                        user: studentUser,
+                        name: "",
+                        class: "",
+                        email: "",
+                        avatarURL: defaultAvatarURL,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    found = { user: studentUser, name: "", class: "", email: "", avatarURL: defaultAvatarURL };
+                }
+
+
+                profilePic.dataset.key = key;
+                displayNameInput.value = found.name || "";
+                usernameInput.value = found.user || "";
+                classInput.value = found.class || "";
+                emailInput.value = found.email || "";
+                profilePic.src = found.avatarURL || "default-avatar.png";
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        loadUserInfo();
+
+        // === TOGGLE AVATAR OPTIONS ===
+        cameraBtn.addEventListener("click", () => {
+            avatarOptions.classList.toggle("show");
+        });
+
+        uploadPhotoBtn.addEventListener("click", () => avatarInput.click());
+        avatarInput.addEventListener("change", e => handleAvatarUpload(e.target.files[0]));
+
+        // === UPLOAD TO CLOUDINARY ===
+        async function uploadToCloudinary(blob) {
+            const formData = new FormData();
+            formData.append("file", blob);
+            formData.append("upload_preset", UPLOAD_PRESET);
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
+                method: "POST",
+                body: formData
+            });
+            if (!res.ok) throw new Error("Upload failed");
+            const data = await res.json();
+            return data.secure_url;
+        }
+
+        // === HANDLE UPLOAD / CROP ===
+        async function handleAvatarUpload(fileOrBlob) {
+            if (!fileOrBlob) return;
+            showLoading(true);
+            msgDiv.textContent = "⏳ Đang tải ảnh...";
+
+            try {
+                const key = profilePic.dataset.key;
+                const reader = new FileReader();
+                reader.onload = async function (event) {
+                    const img = new Image();
+                    img.onload = async () => {
+                        const size = Math.min(img.width, img.height);
+                        const canvas = document.createElement("canvas");
+                        canvas.width = canvas.height = 120;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 120, 120);
+
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+                        const url = await uploadToCloudinary(blob);
+
+                        profilePic.src = url;
+                        await update(ref(db, `users/${key}`), { avatarURL: url, updatedAt: new Date().toISOString() });
+                        msgDiv.textContent = "✅ Ảnh đã được cập nhật!";
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(fileOrBlob);
+            } catch (err) {
+                console.error(err);
+                msgDiv.textContent = "❌ Lỗi tải ảnh!";
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // === CAMERA CAPTURE ===
+        takePhotoBtn.addEventListener("click", async () => {
+            avatarOptions.classList.remove("show");
+            cameraModal.style.display = "flex";
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = videoStream;
+                await video.play();
+            } catch (err) {
+                alert("Không thể mở camera: " + err);
+                cameraModal.style.display = "none";
+            }
+        });
+
+        captureBtn.addEventListener("click", async () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 120;
+            const ctx = canvas.getContext("2d");
+            const size = Math.min(video.videoWidth, video.videoHeight);
+            ctx.drawImage(video, (video.videoWidth - size) / 2, (video.videoHeight - size) / 2, size, size, 0, 0, 120, 120);
+            canvas.toBlob(async blob => await handleAvatarUpload(blob), "image/png");
+
+            if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+            cameraModal.style.display = "none";
+        });
+
+        closeCameraBtn.addEventListener("click", () => {
+            if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+            cameraModal.style.display = "none";
+        });
+
+
+        closeAvatarbutton.addEventListener("click", () => {
+            avatarOptions.classList.remove("show");
+        });
+
+        // === SAVE INFO ===
+        saveBtn.addEventListener("click", async () => {
+            const key = profilePic.dataset.key;
+            const name = displayNameInput.value.trim();
+            const cls = classInput.value.trim();
+            const email = emailInput.value.trim();
+
+            if (!name || !cls || !email) {
+                msgDiv.textContent = "⚠️ Vui lòng nhập đủ thông tin!";
+                return;
+            }
+
+            showLoading(true);
+            try {
+                await update(ref(db, `users/${key}`), { name, class: cls, email, updatedAt: new Date().toISOString() });
+                msgDiv.textContent = "✅ Lưu thay đổi thành công!";
+            } catch (err) {
+                console.error(err);
+                msgDiv.textContent = "❌ Lỗi lưu thông tin!";
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // === LOGOUT ===
+        logoutBtn.addEventListener("click", () => {
+            localStorage.removeItem("studentUser");
+            window.location.href = "dang-nhap";
+        });
+        document.getElementById("backto-index").addEventListener("click", () => {
+            window.location.href = "/index";
+        });
+        // === PHÓNG TO ẢNH KHI NHẤP VÀO AVATAR ===
+        const imageViewer = document.createElement("div");
+        imageViewer.style.cssText = `
+        position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+        display: none; align-items: center; justify-content: center;
+        z-index: 9999; backdrop-filter: blur(5px);
+        animation: fadeIn 0.3s ease;
+    `;
+        const zoomImg = document.createElement("img");
+        zoomImg.style.cssText = `
+        max-width: 90%; max-height: 90%; border-radius: 12px;
+        box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        transform: scale(0.8); transition: transform 0.3s ease;
+    `;
+        imageViewer.appendChild(zoomImg);
+        document.body.appendChild(imageViewer);
+
+        profilePic.addEventListener("click", () => {
+            if (!profilePic.src || profilePic.src.includes("default-avatar.png")) return;
+            zoomImg.src = profilePic.src;
+            imageViewer.style.display = "flex";
+            setTimeout(() => (zoomImg.style.transform = "scale(1)"), 10);
+        });
+
+        imageViewer.addEventListener("click", () => {
+            zoomImg.style.transform = "scale(0.8)";
+            setTimeout(() => (imageViewer.style.display = "none"), 200);
+        });
+    </script>
+
+</body>
+
+</html>
